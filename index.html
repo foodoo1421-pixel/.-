@@ -35,7 +35,6 @@
 <div style="margin-bottom:1.1rem">
 <label for="playerId" style="display:block;font-size:13px;font-weight:500;color:var(--text-primary);margin-bottom:5px">معرف اللاعب (Player ID) <span style="color:var(--text-danger)">*</span></label>
 <input type="text" id="playerId" placeholder="مثال: 90812345" style="width:100%;height:38px;padding:0 12px;border:.5px solid var(--border);border-radius:var(--radius);background:var(--surface-1);color:var(--text-primary);font-size:13px;box-sizing:border-box;outline:none;font-family:var(--font-sans)" oninput="clearError('playerId-error')">
-<span style="display:block;font-size:11px;color:var(--text-muted);margin-top:3px">يرجى إدخال رقم الـ ID الخاص بك داخل اللعبة بدقة لضمان ربط البيانات أو استلام المكافآت.</span>
 <div id="playerId-error" style="display:none;font-size:12px;color:var(--text-danger);margin-top:3px"></div>
 </div>
 
@@ -58,7 +57,6 @@
 <div style="margin-bottom:1.1rem">
 <label for="ping" style="display:block;font-size:13px;font-weight:500;color:var(--text-primary);margin-bottom:5px">البنق الحالي للعبة (Current Ping - ms) <span style="color:var(--text-danger)">*</span></label>
 <input type="number" id="ping" min="1" max="999" placeholder="مثال: 35" style="width:100%;height:38px;padding:0 12px;border:.5px solid var(--border);border-radius:var(--radius);background:var(--surface-1);color:var(--text-primary);font-size:13px;box-sizing:border-box;outline:none;font-family:var(--font-sans)" oninput="clearError('ping-error')">
-<span style="display:block;font-size:11px;color:var(--text-muted);margin-top:3px">اكتب رقم البنق الظاهر لك داخل اللعبة حالياً بالمللي ثانية، مثال: 45.</span>
 <div id="ping-error" style="display:none;font-size:12px;color:var(--text-danger);margin-top:3px"></div>
 </div>
 
@@ -92,7 +90,6 @@
 </div>
 </div>
 
-<!-- ========== شاشة تسجيل الدخول للوحة الإدارة ========== -->
 <div id="admin-login" style="display:none;max-width:400px;margin:2rem auto;background:var(--surface-2);border:.5px solid var(--border);border-radius:16px;padding:2rem 1.5rem;text-align:center">
 <div style="width:64px;height:64px;border-radius:50%;background:var(--bg-neutral);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:32px">🔒</div>
 <h3 style="font-size:18px;font-weight:500;color:var(--text-primary);margin:0 0 6px 0">لوحة الإدارة محمية</h3>
@@ -161,32 +158,15 @@
 </div>
 
 <script>
-// ========== الإعدادات ==========
-// 1) ضع رابط Google Apps Script هنا بعد النشر
+// ⚠️ ضع رابط Google Apps Script هنا (سيتم استبداله لاحقاً)
 const SHEET_API_URL = "https://script.google.com/macros/s/ضع_الرابط_هنا/exec";
-
-// 2) الرقم السري للوحة الإدارة — غيّره!
-const ADMIN_PASSWORD = "admin123";
+const ADMIN_PASSWORD = "admin1234";
 
 const countryFlags = {
-"السعودية":"🇸🇦","مصر":"🇪🇬","الإمارات العربية المتحدة":"🇦🇪","العراق":"🇮🇶","الجزائر":"🇩🇿",
-"المغرب":"🇲🇦","السودان":"🇸🇩","الأردن":"🇯🇴","الكويت":"🇰🇼","سلطنة عمان":"🇴🇲",
-"قطر":"🇶🇦","البحرين":"🇧🇭","تونس":"🇹🇳","ليبيا":"🇱🇾","لبنان":"🇱🇧",
-"فلسطين":"🇵🇸","اليمن":"🇾🇪","سوريا":"🇸🇾","موريتانيا":"🇲🇷","الصومال":"🇸🇴",
-"جيبوتي":"🇩🇯","جزر القمر":"🇰🇲","تركيا":"🇹🇷","الولايات المتحدة":"🇺🇸",
-"المملكة المتحدة":"🇬🇧","ألمانيا":"🇩🇪","فرنسا":"🇫🇷","كندا":"🇨🇦","إسبانيا":"🇪🇸",
-"إيطاليا":"🇮🇹","روسيا":"🇷🇺","البرازيل":"🇧🇷","الهند":"🇮🇳","باكستان":"🇵🇰",
-"إندونيسيا":"🇮🇩","ماليزيا":"🇲🇾","السويد":"🇸🇪","هولندا":"🇳🇱","أستراليا":"🇦🇺",
-"اليابان":"🇯🇵","كوريا الجنوبية":"🇰🇷","الصين":"🇨🇳","دولة أخرى":"🌐",
-"النرويج":"🇳🇴","الدنمارك":"🇩🇰","فنلندا":"🇫🇮","بلجيكا":"🇧🇪","النمسا":"🇦🇹",
-"سويسرا":"🇨🇭","البرتغال":"🇵🇹","اليونان":"🇬🇷","بولندا":"🇵🇱","أوكرانيا":"🇺🇦",
-"الأرجنتين":"🇦🇷","المكسيك":"🇲🇽","تشيلي":"🇨🇱","كولومبيا":"🇨🇴","جنوب أفريقيا":"🇿🇦",
-"نيجيريا":"🇳🇬","كينيا":"🇰🇪","الفلبين":"🇵🇭","تايلاند":"🇹🇭","فيتنام":"🇻🇳",
-"سنغافورة":"🇸🇬","نيوزيلندا":"🇳🇿","إيران":"🇮🇷","بنغلاديش":"🇧🇩"
+"السعودية":"🇸🇦","مصر":"🇪🇬","الإمارات العربية المتحدة":"🇦🇪","العراق":"🇮🇶","الجزائر":"🇩🇿","المغرب":"🇲🇦","السودان":"🇸🇩","الأردن":"🇯🇴","الكويت":"🇰🇼","سلطنة عمان":"🇴🇲","قطر":"🇶🇦","البحرين":"🇧🇭","تونس":"🇹🇳","ليبيا":"🇱🇾","لبنان":"🇱🇧","فلسطين":"🇵🇸","اليمن":"🇾🇪","سوريا":"🇸🇾","موريتانيا":"🇲🇷","الصومال":"🇸🇴","جيبوتي":"🇩🇯","جزر القمر":"🇰🇲","تركيا":"🇹🇷","الولايات المتحدة":"🇺🇸","المملكة المتحدة":"🇬🇧","ألمانيا":"🇩🇪","فرنسا":"🇫🇷","كندا":"🇨🇦","إسبانيا":"🇪🇸","إيطاليا":"🇮🇹","روسيا":"🇷🇺","البرازيل":"🇧🇷","الهند":"🇮🇳","باكستان":"🇵🇰","إندونيسيا":"🇮🇩","ماليزيا":"🇲🇾","السويد":"🇸🇪","هولندا":"🇳🇱","أستراليا":"🇦🇺","اليابان":"🇯🇵","كوريا الجنوبية":"🇰🇷","الصين":"🇨🇳","دولة أخرى":"🌐"
 };
-
 const arabCountriesList = ["السعودية","مصر","الإمارات العربية المتحدة","العراق","الجزائر","المغرب","السودان","الأردن","الكويت","سلطنة عمان","قطر","البحرين","تونس","ليبيا","لبنان","فلسطين","اليمن","سوريا","موريتانيا","الصومال","جيبوتي","جزر القمر"];
-const otherCountriesList = ["تركيا","الولايات المتحدة","المملكة المتحدة","ألمانيا","فرنسا","كندا","إسبانيا","إيطاليا","روسيا","البرازيل","الهند","باكستان","إندونيسيا","ماليزيا","السويد","هولندا","أستراليا","اليابان","كوريا الجنوبية","الصين","النرويج","الدنمارك","فنلندا","بلجيكا","النمسا","سويسرا","البرتغال","اليونان","بولندا","أوكرانيا","الأرجنتين","المكسيك","تشيلي","كولومبيا","جنوب أفريقيا","نيجيريا","كينيا","الفلبين","تايلاند","فيتنام","سنغافورة","نيوزيلندا","إيران","بنغلاديش","دولة أخرى"];
+const otherCountriesList = ["تركيا","الولايات المتحدة","المملكة المتحدة","ألمانيا","فرنسا","كندا","إسبانيا","إيطاليا","روسيا","البرازيل","الهند","باكستان","إندونيسيا","ماليزيا","السويد","هولندا","أستراليا","اليابان","كوريا الجنوبية","الصين","دولة أخرى"];
 
 let submissions = [];
 
@@ -225,17 +205,13 @@ function checkAdminPassword(){
     document.getElementById('adminPassword').value='';
     updateDashboard();
   } else {
-    errorEl.textContent='❌ الرقم السري غير صحيح. حاول مرة أخرى.';
+    errorEl.textContent='❌ الرقم السري غير صحيح.';
     errorEl.style.display='block';
     document.getElementById('adminPassword').value='';
     document.getElementById('adminPassword').focus();
   }
 }
-
-function adminLogout(){
-  sessionStorage.removeItem('adminAuth');
-  switchTab('survey');
-}
+function adminLogout(){sessionStorage.removeItem('adminAuth');switchTab('survey')}
 
 function renderCountryList(filterText=''){
   const c=document.getElementById('countryList');c.innerHTML='';
@@ -243,50 +219,23 @@ function renderCountryList(filterText=''){
   const fa=arabCountriesList.filter(x=>x.toLowerCase().includes(lower));
   const fo=otherCountriesList.filter(x=>x.toLowerCase().includes(lower));
   if(fa.length===0&&fo.length===0){c.innerHTML='<div style="padding:10px;font-size:12px;color:var(--text-muted);text-align:center">لا توجد نتائج</div>';return}
-  if(fa.length>0){
-    const h=document.createElement('div');
-    h.style.cssText='font-size:11px;font-weight:bold;color:var(--text-accent);padding:4px 6px 2px;border-bottom:.5px solid var(--border);';
-    h.textContent='الدول العربية';c.appendChild(h);
-    fa.forEach(x=>c.appendChild(createCountryItem(x)));
-  }
-  if(fo.length>0){
-    const h=document.createElement('div');
-    h.style.cssText='font-size:11px;font-weight:bold;color:var(--text-secondary);padding:8px 6px 2px;border-bottom:.5px solid var(--border);';
-    h.textContent='بقية دول العالم';c.appendChild(h);
-    fo.forEach(x=>c.appendChild(createCountryItem(x)));
-  }
+  if(fa.length>0){const h=document.createElement('div');h.style.cssText='font-size:11px;font-weight:bold;color:var(--text-accent);padding:4px 6px 2px;border-bottom:.5px solid var(--border);';h.textContent='الدول العربية';c.appendChild(h);fa.forEach(x=>c.appendChild(createCountryItem(x)))}
+  if(fo.length>0){const h=document.createElement('div');h.style.cssText='font-size:11px;font-weight:bold;color:var(--text-secondary);padding:8px 6px 2px;border-bottom:.5px solid var(--border);';h.textContent='بقية دول العالم';c.appendChild(h);fo.forEach(x=>c.appendChild(createCountryItem(x)))}
 }
-
 function createCountryItem(name){
-  const flag=countryFlags[name]||'🌐';
-  const d=document.createElement('div');
-  d.className='country-item';
-  d.style.cssText='padding:6px 8px;font-size:12px;color:var(--text-primary);cursor:pointer;border-radius:var(--radius);display:flex;align-items:center;gap:8px;margin-top:2px;transition:background .15s;';
-  d.innerHTML=`<span style="font-size:16px">${flag}</span><span>${name}</span>`;
-  d.onclick=()=>selectCountry(name);
-  return d;
+  const flag=countryFlags[name]||'🌐',d=document.createElement('div');
+  d.className='country-item';d.style.cssText='padding:6px 8px;font-size:12px;color:var(--text-primary);cursor:pointer;border-radius:var(--radius);display:flex;align-items:center;gap:8px;margin-top:2px;transition:background .15s;';
+  d.innerHTML=`<span style="font-size:16px">${flag}</span><span>${name}</span>`;d.onclick=()=>selectCountry(name);return d;
 }
-
-function toggleCountryDropdown(){
-  const m=document.getElementById('countryDropdownMenu');
-  m.style.display=m.style.display==='none'?'block':'none';
-  if(m.style.display==='block')document.getElementById('countrySearch').focus();
-}
-
+function toggleCountryDropdown(){const m=document.getElementById('countryDropdownMenu');m.style.display=m.style.display==='none'?'block':'none';if(m.style.display==='block')document.getElementById('countrySearch').focus()}
 function selectCountry(name){
   const flag=countryFlags[name]||'🌐';
   document.getElementById('countryValue').value=name;
   document.getElementById('countrySelectedText').innerHTML=`<span style="font-size:16px">${flag}</span> <span style="color:var(--text-primary);margin-right:4px">${name}</span>`;
-  document.getElementById('countryDropdownMenu').style.display='none';
-  clearError('country-error');
+  document.getElementById('countryDropdownMenu').style.display='none';clearError('country-error');
 }
-
 function filterCountries(){renderCountryList(document.getElementById('countrySearch').value)}
-document.addEventListener('click',e=>{
-  const t=document.getElementById('countrySelectTrigger'),m=document.getElementById('countryDropdownMenu');
-  if(t&&m&&!t.contains(e.target)&&!m.contains(e.target))m.style.display='none';
-});
-
+document.addEventListener('click',e=>{const t=document.getElementById('countrySelectTrigger'),m=document.getElementById('countryDropdownMenu');if(t&&m&&!t.contains(e.target)&&!m.contains(e.target))m.style.display='none'});
 function showError(id,msg){const el=document.getElementById(id);if(el){el.textContent=msg;el.style.display='block'}}
 function clearError(id){const el=document.getElementById(id);if(el){el.textContent='';el.style.display='none'}}
 
@@ -296,8 +245,7 @@ function validateAndSubmit(){
   if(!playerId){showError('playerId-error','يرجى إدخال معرف اللاعب.');valid=false}
   const country=document.getElementById('countryValue').value.trim();
   if(!country){showError('country-error','يرجى اختيار الدولة.');valid=false}
-  const pingVal=document.getElementById('ping').value.trim();
-  const pingNum=parseInt(pingVal,10);
+  const pingVal=document.getElementById('ping').value.trim(),pingNum=parseInt(pingVal,10);
   if(!pingVal||isNaN(pingNum)||pingNum<1||pingNum>999||pingVal.includes('.')){showError('ping-error','يرجى كتابة بنق صحيح (1-999 ms).');valid=false}
   const device=document.getElementById('deviceModel').value.trim();
   if(!device){showError('deviceModel-error','يرجى كتابة نوع ونموذج الجهاز.');valid=false}
@@ -306,108 +254,46 @@ function validateAndSubmit(){
   const ign=document.getElementById('ign').value.trim()||'غير محدد';
   const regionEl=document.querySelector('input[name="region"]:checked');
   const region=regionEl?regionEl.value:'الشرق الأوسط';
-
+  
   submissions.unshift({id:playerId,ign,country,ping:pingNum,device,region});
   document.getElementById('badge-count').textContent=submissions.length;
 
-  fetch(SHEET_API_URL,{
-    method:"POST",
-    mode:"no-cors",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({player_id:playerId,ign:ign,country:country,ping:pingNum,device:device,region:region})
-  }).catch(err=>console.warn("فشل الإرسال:",err));
+  // إرسال البيانات لجوجل
+  fetch(SHEET_API_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({player_id:playerId,ign:ign,country:country,ping:pingNum,device:device,region:region})}).catch(err=>console.warn("فشل الإرسال:",err));
 
   document.getElementById('playerForm').style.display='none';
   document.getElementById('survey-success-card').style.display='block';
 }
-
-function resetSurveyForm(){
-  document.getElementById('playerForm').reset();
-  document.getElementById('countryValue').value='';
-  document.getElementById('countrySelectedText').innerHTML='<span style="color:var(--text-muted)">اختر الدولة...</span>';
-  document.getElementById('survey-success-card').style.display='none';
-  document.getElementById('playerForm').style.display='block';
-}
+function resetSurveyForm(){document.getElementById('playerForm').reset();document.getElementById('countryValue').value='';document.getElementById('countrySelectedText').innerHTML='<span style="color:var(--text-muted)">اختر الدولة...</span>';document.getElementById('survey-success-card').style.display='none';document.getElementById('playerForm').style.display='block'}
 
 function updateDashboard(){
-  const total=submissions.length;
-  document.getElementById('metric-total').textContent=total;
-  document.getElementById('badge-count').textContent=total;
-  if(total===0){
-    document.getElementById('metric-avg-ping').textContent='0 ms';
-    document.getElementById('metric-top-country').textContent='-';
-    document.getElementById('metric-top-device').textContent='-';
-    document.getElementById('country-stats-bars').innerHTML='<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:12px">لا توجد بيانات متاحة.</div>';
-    document.getElementById('device-stats-list').innerHTML='';
-    document.getElementById('region-stats-container').innerHTML='';
-    renderTable();return;
-  }
-  const sumPing=submissions.reduce((a,c)=>a+c.ping,0);
-  document.getElementById('metric-avg-ping').textContent=Math.round(sumPing/total)+' ms';
-  const countryCounts={},countryPings={},deviceCounts={},regionCounts={};
-  let pingGood=0,pingMed=0,pingHigh=0;
-  submissions.forEach(s=>{
-    countryCounts[s.country]=(countryCounts[s.country]||0)+1;
-    countryPings[s.country]=(countryPings[s.country]||0)+s.ping;
-    deviceCounts[s.device]=(deviceCounts[s.device]||0)+1;
-    regionCounts[s.region]=(regionCounts[s.region]||0)+1;
-    if(s.ping<50)pingGood++;else if(s.ping<=100)pingMed++;else pingHigh++;
-  });
-  let topC='-',maxC=0;
-  for(let c in countryCounts)if(countryCounts[c]>maxC){maxC=countryCounts[c];topC=c}
+  const total=submissions.length;document.getElementById('metric-total').textContent=total;document.getElementById('badge-count').textContent=total;
+  if(total===0){document.getElementById('metric-avg-ping').textContent='0 ms';document.getElementById('metric-top-country').textContent='-';document.getElementById('metric-top-device').textContent='-';document.getElementById('country-stats-bars').innerHTML='<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:12px">لا توجد بيانات.</div>';document.getElementById('device-stats-list').innerHTML='';document.getElementById('region-stats-container').innerHTML='';renderTable();return}
+  const sumPing=submissions.reduce((a,c)=>a+c.ping,0);document.getElementById('metric-avg-ping').textContent=Math.round(sumPing/total)+' ms';
+  const countryCounts={},countryPings={},deviceCounts={},regionCounts={};let pingGood=0,pingMed=0,pingHigh=0;
+  submissions.forEach(s=>{countryCounts[s.country]=(countryCounts[s.country]||0)+1;countryPings[s.country]=(countryPings[s.country]||0)+s.ping;deviceCounts[s.device]=(deviceCounts[s.device]||0)+1;regionCounts[s.region]=(regionCounts[s.region]||0)+1;if(s.ping<50)pingGood++;else if(s.ping<=100)pingMed++;else pingHigh++});
+  let topC='-',maxC=0;for(let c in countryCounts)if(countryCounts[c]>maxC){maxC=countryCounts[c];topC=c}
   document.getElementById('metric-top-country').innerHTML=`<span style="font-size:18px">${countryFlags[topC]||'🌐'}</span> <span>${topC} (${maxC})</span>`;
-  let topD='-',maxD=0;
-  for(let d in deviceCounts)if(deviceCounts[d]>maxD){maxD=deviceCounts[d];topD=d}
+  let topD='-',maxD=0;for(let d in deviceCounts)if(deviceCounts[d]>maxD){maxD=deviceCounts[d];topD=d}
   document.getElementById('metric-top-device').textContent=topD;
   const bars=document.getElementById('country-stats-bars');bars.innerHTML='';
-  Object.keys(countryCounts).sort((a,b)=>countryCounts[b]-countryCounts[a]).forEach(c=>{
-    const count=countryCounts[c],pct=Math.round((count/total)*100);
-    const avgP=Math.round(countryPings[c]/count),flag=countryFlags[c]||'🌐';
-    const d=document.createElement('div');
-    d.style.cssText='display:flex;flex-direction:column;gap:4px;';
-    d.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;font-size:12px"><div style="display:flex;align-items:center;gap:6px"><span style="font-size:18px">${flag}</span><span style="font-weight:500;color:var(--text-primary)">${c}</span><span style="font-size:11px;color:var(--text-muted)">(${count} لاعب - ${pct}%)</span></div><span style="font-size:11px;color:var(--text-accent);font-weight:500">متوسط البنق: ${avgP}ms</span></div><div style="height:8px;background:var(--surface-1);border-radius:4px;overflow:hidden"><div style="height:100%;background:var(--fill-accent);width:${pct}%;border-radius:4px"></div></div>`;
-    bars.appendChild(d);
-  });
-  document.getElementById('ping-good-count').textContent=`${pingGood} (${Math.round(pingGood/total*100)}%)`;
-  document.getElementById('ping-good-bar').style.width=Math.round(pingGood/total*100)+'%';
-  document.getElementById('ping-med-count').textContent=`${pingMed} (${Math.round(pingMed/total*100)}%)`;
-  document.getElementById('ping-med-bar').style.width=Math.round(pingMed/total*100)+'%';
-  document.getElementById('ping-high-count').textContent=`${pingHigh} (${Math.round(pingHigh/total*100)}%)`;
-  document.getElementById('ping-high-bar').style.width=Math.round(pingHigh/total*100)+'%';
+  Object.keys(countryCounts).sort((a,b)=>countryCounts[b]-countryCounts[a]).forEach(c=>{const count=countryCounts[c],pct=Math.round((count/total)*100),avgP=Math.round(countryPings[c]/count),flag=countryFlags[c]||'🌐';const d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;gap:4px;';d.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;font-size:12px"><div style="display:flex;align-items:center;gap:6px"><span style="font-size:18px">${flag}</span><span style="font-weight:500;color:var(--text-primary)">${c}</span><span style="font-size:11px;color:var(--text-muted)">(${count} لاعب - ${pct}%)</span></div><span style="font-size:11px;color:var(--text-accent);font-weight:500">متوسط البنق: ${avgP}ms</span></div><div style="height:8px;background:var(--surface-1);border-radius:4px;overflow:hidden"><div style="height:100%;background:var(--fill-accent);width:${pct}%;border-radius:4px"></div></div>`;bars.appendChild(d)});
+  document.getElementById('ping-good-count').textContent=`${pingGood} (${Math.round(pingGood/total*100)}%)`;document.getElementById('ping-good-bar').style.width=Math.round(pingGood/total*100)+'%';
+  document.getElementById('ping-med-count').textContent=`${pingMed} (${Math.round(pingMed/total*100)}%)`;document.getElementById('ping-med-bar').style.width=Math.round(pingMed/total*100)+'%';
+  document.getElementById('ping-high-count').textContent=`${pingHigh} (${Math.round(pingHigh/total*100)}%)`;document.getElementById('ping-high-bar').style.width=Math.round(pingHigh/total*100)+'%';
   const rc=document.getElementById('region-stats-container');rc.innerHTML='';
-  for(let r in regionCounts){
-    const p=Math.round((regionCounts[r]/total)*100);
-    const row=document.createElement('div');
-    row.style.cssText='display:flex;align-items:center;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:.5px solid var(--border);';
-    row.innerHTML=`<span style="color:var(--text-secondary)">${r}</span><span style="font-weight:500;color:var(--text-primary)">${regionCounts[r]} (${p}%)</span>`;
-    rc.appendChild(row);
-  }
+  for(let r in regionCounts){const p=Math.round((regionCounts[r]/total)*100);const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:.5px solid var(--border);';row.innerHTML=`<span style="color:var(--text-secondary)">${r}</span><span style="font-weight:500;color:var(--text-primary)">${regionCounts[r]} (${p}%)</span>`;rc.appendChild(row)}
   const dc=document.getElementById('device-stats-list');dc.innerHTML='';
-  Object.keys(deviceCounts).sort((a,b)=>deviceCounts[b]-deviceCounts[a]).forEach(d=>{
-    const count=deviceCounts[d],p=Math.round((count/total)*100);
-    const row=document.createElement('div');
-    row.style.cssText='display:flex;align-items:center;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:.5px solid var(--border);';
-    row.innerHTML=`<span style="color:var(--text-secondary)">📱 ${d}</span><span style="font-weight:500;color:var(--text-primary)">${count} (${p}%)</span>`;
-    dc.appendChild(row);
-  });
+  Object.keys(deviceCounts).sort((a,b)=>deviceCounts[b]-deviceCounts[a]).forEach(d=>{const count=deviceCounts[d],p=Math.round((count/total)*100);const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:.5px solid var(--border);';row.innerHTML=`<span style="color:var(--text-secondary)">📱 ${d}</span><span style="font-weight:500;color:var(--text-primary)">${count} (${p}%)</span>`;dc.appendChild(row)});
   renderTable();
 }
-
 function renderTable(){
   const tbody=document.getElementById('submissions-tbody');tbody.innerHTML='';
   const filter=document.getElementById('tableSearch').value.trim().toLowerCase();
   const filtered=submissions.filter(s=>s.id.toLowerCase().includes(filter)||s.ign.toLowerCase().includes(filter)||s.country.toLowerCase().includes(filter)||s.device.toLowerCase().includes(filter));
   if(filtered.length===0){tbody.innerHTML='<tr><td colspan="7" style="padding:16px;text-align:center;color:var(--text-muted)">لا توجد سجلات مطابقة</td></tr>';return}
-  filtered.forEach((s,idx)=>{
-    const flag=countryFlags[s.country]||'🌐';
-    const pingColor=s.ping<50?'var(--text-success)':(s.ping<=100?'#BA7517':'var(--text-danger)');
-    const tr=document.createElement('tr');
-    tr.style.cssText='border-bottom:.5px solid var(--border);';
-    tr.innerHTML=`<td style="padding:8px;font-weight:500;color:var(--text-primary)">${s.id}</td><td style="padding:8px;color:var(--text-secondary)">${s.ign}</td><td style="padding:8px;color:var(--text-primary)">${flag} ${s.country}</td><td style="padding:8px;font-weight:500;color:${pingColor}">${s.ping} ms</td><td style="padding:8px;color:var(--text-secondary);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.device}</td><td style="padding:8px;color:var(--text-secondary)">${s.region}</td><td style="padding:8px;text-align:center"><button onclick="deleteEntry(${idx})" style="background:transparent;border:none;color:var(--text-danger);cursor:pointer;padding:2px 6px;font-size:15px">🗑️</button></td>`;
-    tbody.appendChild(tr);
-  });
+  filtered.forEach((s,idx)=>{const flag=countryFlags[s.country]||'🌐';const pingColor=s.ping<50?'var(--text-success)':(s.ping<=100?'#BA7517':'var(--text-danger)');const tr=document.createElement('tr');tr.style.cssText='border-bottom:.5px solid var(--border);';tr.innerHTML=`<td style="padding:8px;font-weight:500;color:var(--text-primary)">${s.id}</td><td style="padding:8px;color:var(--text-secondary)">${s.ign}</td><td style="padding:8px;color:var(--text-primary)">${flag} ${s.country}</td><td style="padding:8px;font-weight:500;color:${pingColor}">${s.ping} ms</td><td style="padding:8px;color:var(--text-secondary);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.device}</td><td style="padding:8px;color:var(--text-secondary)">${s.region}</td><td style="padding:8px;text-align:center"><button onclick="deleteEntry(${idx})" style="background:transparent;border:none;color:var(--text-danger);cursor:pointer;padding:2px 6px;font-size:15px">🗑️</button></td>`;tbody.appendChild(tr)});
 }
-
 function deleteEntry(index){submissions.splice(index,1);updateDashboard()}
 
 async function fetchFromSheet(){
@@ -420,16 +306,11 @@ async function fetchFromSheet(){
     }
   }catch(err){alert('فشل التحديث: '+err.message)}
 }
-
 function exportCSV(){
-  if(submissions.length===0){alert('لا توجد بيانات لتصديرها');return}
-  let csv="data:text/csv;charset=utf-8,﻿";
-  csv+="Player ID,In Game Name,Country,Ping (ms),Device Model,Server Region\n";
+  if(submissions.length===0){alert('لا توجد بيانات');return}
+  let csv="data:text/csv;charset=utf-8,﻿";csv+="Player ID,In Game Name,Country,Ping (ms),Device Model,Server Region\n";
   submissions.forEach(s=>{csv+=`"${s.id}","${s.ign}","${s.country}",${s.ping},"${s.device}","${s.region}"\n`});
-  const link=document.createElement('a');
-  link.href=encodeURI(csv);
-  link.download='player_survey_data.csv';
-  document.body.appendChild(link);link.click();document.body.removeChild(link);
+  const link=document.createElement('a');link.href=encodeURI(csv);link.download='player_survey_data.csv';document.body.appendChild(link);link.click();document.body.removeChild(link);
 }
 
 renderCountryList();
