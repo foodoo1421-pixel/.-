@@ -296,15 +296,31 @@ function renderTable(){
 }
 function deleteEntry(index){submissions.splice(index,1);updateDashboard()}
 
-async function fetchFromSheet(){
-  try{
-    const res=await fetch(SHEET_API_URL);
-    const data=await res.json();
+function fetchFromSheet() {
+  const callbackName = 'jsonpCallback_' + Math.round(100000 * Math.random());
+  
+  window[callbackName] = function(data) {
     if(Array.isArray(data)){
-      submissions=data.map(r=>({id:String(r.player_id||''),ign:r.ign||'غير محدد',country:r.country||'',ping:parseInt(r.ping)||0,device:r.device||'',region:r.region||'الشرق الأوسط'}));
+      submissions = data.map(r => ({
+        id: String(r.player_id || ''),
+        ign: r.ign || 'غير محدد',
+        country: r.country || '',
+        ping: parseInt(r.ping) || 0,
+        device: r.device || '',
+        region: r.region || 'الشرق الأوسط'
+      }));
       updateDashboard();
+      alert('✅ تم تحديث البيانات بنجاح من Google Sheets!');
     }
-  }catch(err){alert('فشل التحديث: '+err.message)}
+    
+    document.body.removeChild(script);
+    delete window[callbackName];
+  };
+
+  const script = document.createElement('script');
+  // هنا نضيف &callback= عشان نتجاوز حماية المتصفح
+  script.src = SHEET_API_URL + '?callback=' + callbackName;
+  document.body.appendChild(script);
 }
 function exportCSV(){
   if(submissions.length===0){alert('لا توجد بيانات');return}
