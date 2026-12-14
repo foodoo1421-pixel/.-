@@ -293,8 +293,15 @@ function validateAndSubmit(){
   const regionEl=document.querySelector('input[name="region"]:checked');
   const region=regionEl?regionEl.value:'الشرق الأوسط';
   
-  submissions.unshift({id:playerId,ign,country,ping:pingNum,device,region});
-  document.getElementById('badge-count').textContent=submissions.length;
+// التحقق إذا اللاعب مسجل من قبل
+const existingIndex = submissions.findIndex(s => s.id === playerId);
+if (existingIndex !== -1) {
+  // إذا موجود، نحدث بياناته
+  submissions[existingIndex] = {id:playerId, ign, country, ping:pingNum, device, region};
+} else {
+  // إذا جديد، نضيفه
+  submissions.unshift({id:playerId, ign, country, ping:pingNum, device, region});
+}  document.getElementById('badge-count').textContent=submissions.length;
 
   // إرسال البيانات لجوجل
   fetch(SHEET_API_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({player_id:playerId,ign:ign,country:country,ping:pingNum,device:device,region:region})}).catch(err=>console.warn("فشل الإرسال:",err));
